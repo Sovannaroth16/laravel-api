@@ -13,11 +13,13 @@ use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\CartController;
 
-// Public Routes
+
+// PUBLIC ROUTES
+
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
-// Public display data
+// Public data (no auth needed)
 Route::prefix('public')->group(function () {
     Route::get('/menu-items', [MenuItemController::class, 'publicIndex']);
     Route::get('/banners', [BannerController::class, 'active']);
@@ -25,8 +27,11 @@ Route::prefix('public')->group(function () {
     Route::get('/events', [EventController::class, 'active']);
 });
 
-// Protected Routes
+
+// PROTECTED ROUTES
+
 Route::middleware('auth:sanctum')->group(function () {
+
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
@@ -38,7 +43,20 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/cart/clear', [CartController::class, 'clear']);
     Route::post('/cart/checkout', [CartController::class, 'checkout']);
 
-    // View-only routes
+    // RESERVATIONS 
+    // Customers + Staff + Admin can create, list, and view reservations
+     Route::prefix('reservations')->middleware('role:any')->group(function () {
+        Route::get('/', [ReservationController::class, 'index']);
+        Route::post('/', [ReservationController::class, 'store']);
+        Route::get('/{reservation}', [ReservationController::class, 'show']);
+    });
+    Route::middleware('role:admin,staff')->group(function () {
+        Route::patch('/reservations/{id}/status', [ReservationController::class, 'updateStatus']);
+        Route::patch('/reservations/{id}', [ReservationController::class, 'update']);
+        Route::delete('/reservations/{id}', [ReservationController::class, 'destroy']);
+    });
+
+    //  VIEW-ONLY RESOURCES
     Route::apiResources([
         'categories'   => CategoryController::class,
         'menu-items'   => MenuItemController::class,
@@ -46,13 +64,13 @@ Route::middleware('auth:sanctum')->group(function () {
         'banners'      => BannerController::class,
         'led-messages' => LedMessageController::class,
         'events'       => EventController::class,
-        'reservations' => ReservationController::class,
         'orders'       => OrderController::class,
         'payments'     => PaymentController::class,
     ], ['only' => ['index', 'show']]);
 
-    // Admin / Staff Only
+    // ADMIN & STAFF ONLY
     Route::middleware('role:admin,staff')->group(function () {
+
         Route::apiResources([
             'categories'   => CategoryController::class,
             'menu-items'   => MenuItemController::class,
@@ -60,12 +78,13 @@ Route::middleware('auth:sanctum')->group(function () {
             'banners'      => BannerController::class,
             'led-messages' => LedMessageController::class,
             'events'       => EventController::class,
-            'reservations' => ReservationController::class,
             'orders'       => OrderController::class,
             'payments'     => PaymentController::class,
+            // 'reservations' => ReservationController::class,   
         ], ['except' => ['index', 'show']]);
 
-        Route::patch('/reservations/{id}/status', [ReservationController::class, 'updateStatus']);
-        Route::patch('/orders/{id}/status', [OrderController::class, 'updateStatus']);
+        
+        // Route::patch('/reservations/{id}/status', [ReservationController::class, 'updateStatus']);
+        // Route::patch('/orders/{id}/status', [OrderController::class, 'updateStatus']);
     });
 });

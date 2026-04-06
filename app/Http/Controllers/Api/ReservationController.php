@@ -8,18 +8,38 @@ use App\Http\Requests\UpdateReservationRequest;
 use App\Models\PubTable;
 use App\Models\Reservation;
 use Illuminate\Http\JsonResponse;
-
+use Illuminate\Support\Facades\Auth;
 class ReservationController extends Controller
 {
-    public function index(): JsonResponse
-    {
-        $reservations = Reservation::with('table')->latest()->get();
+    // public function index(): JsonResponse
+    // {
+    //     $reservations = Reservation::with('table')->latest()->get();
 
-        return response()->json([
-            'message' => 'Reservation list',
-            'data' => $reservations,
-        ]);
+    //     return response()->json([
+    //         'message' => 'Reservation list',
+    //         'data' => $reservations,
+    //     ]);
+    // }
+public function index(): JsonResponse
+{
+    $user = auth::user(); // get the logged-in user
+
+    if ($user->role === 'customer') {
+        // Customers only see their own reservations
+        $reservations = Reservation::with('table')
+            ->where('user_id', $user->id)
+            ->latest()
+            ->get();
+    } else {
+        // Staff and Admin see all reservations
+        $reservations = Reservation::with('table')->latest()->get();
     }
+
+    return response()->json([
+        'message' => 'Reservation list',
+        'data' => $reservations,
+    ]);
+}
 
     public function store(StoreReservationRequest $request): JsonResponse
     {
