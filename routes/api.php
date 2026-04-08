@@ -43,7 +43,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/cart/clear', [CartController::class, 'clear']);
     Route::post('/cart/checkout', [CartController::class, 'checkout']);
 
-    // RESERVATIONS 
+    // RESERVATIONS
     // Customers + Staff + Admin can create, list, and view reservations
      Route::prefix('reservations')->middleware('role:any')->group(function () {
         Route::get('/', [ReservationController::class, 'index']);
@@ -80,11 +80,11 @@ Route::middleware('auth:sanctum')->group(function () {
             'events'       => EventController::class,
             'orders'       => OrderController::class,
             'payments'     => PaymentController::class,
-            // 'reservations' => ReservationController::class,   
+            // 'reservations' => ReservationController::class,
         ], ['except' => ['index', 'show']]);
 
-        
+
         // Route::patch('/reservations/{id}/status', [ReservationController::class, 'updateStatus']);
-        // Route::patch('/orders/{id}/status', [OrderController::class, 'updateStatus']);
+        Route::patch('/orders/{id}/status', [OrderController::class, 'updateStatus']);
     });
 });
